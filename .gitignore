@@ -1,0 +1,13 @@
+# 构建产物
+dist/
+
+# 图片原图（页面用的是 images/*.webp）
+images/*.jpg
+
+# 本地杂项
+node_modules/
+*.log
+imglist*.txt
+.DS_Store
+Thumbs.db
+tools/*.png

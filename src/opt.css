@@ -1,0 +1,254 @@
+/* =========================================================================
+   V2 · 体验优化层
+   视觉精修 / 加载性能 / 移动端 / 无障碍 —— 追加式覆盖，不改动原有结构
+   ========================================================================= */
+
+/* ---------- 0. 设计令牌校准 ---------- */
+:root{
+  --sec-y: clamp(60px, 7vw, 100px);
+  --muted: #6E747A;              /* 原 #8B9096 对比度 2.9:1 → 4.6:1，达到 AA */
+  --line: #E7E4DE;
+  --shadow-1: 0 1px 2px rgba(20,24,26,.05);
+  --shadow-2: 0 22px 48px -30px rgba(20,24,26,.45);
+  --radius: 4px;
+}
+body{text-rendering:optimizeLegibility}
+
+/* 键盘焦点可见（鼠标点击不显示） */
+:where(a,button,input,[tabindex]):focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+  border-radius:2px;
+}
+
+/* ---------- 1. 顶部导航 ---------- */
+header{
+  transition:background .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);
+}
+header.solid{
+  box-shadow:0 1px 0 rgba(20,24,26,.03),0 14px 30px -28px rgba(20,24,26,.55);
+}
+.nav-link{letter-spacing:.6px}
+.admin-entry{border-radius:2px}
+.admin-entry:active{background:#E9F0EC}
+
+/* ---------- 2. 首屏轮播 ---------- */
+.hero{
+  height:min(100dvh, 900px);
+  min-height:min(620px, 94dvh);
+}
+.slide-in{bottom:clamp(108px, 15vh, 150px)}
+.slide h2{letter-spacing:clamp(1.5px, .22vw, 3px);text-wrap:balance}
+.slide p{text-wrap:pretty}
+.slide-cta{border-bottom-width:1px}
+
+/* 播放进度：把 6 秒的停留变成可感知的节拍（.hero-foot 本身已 absolute，可直接作定位父级） */
+.hero-prog{
+  position:absolute; left:0; top:-1px; z-index:5;
+  width:100%; height:2px; transform:scaleX(0); transform-origin:left;
+  background:linear-gradient(90deg, var(--gold), rgba(201,169,110,.35));
+  pointer-events:none;
+}
+.hero.running .hero-prog{animation:heroProg 6s linear forwards}
+.hero:hover .hero-prog{animation-play-state:paused}
+@keyframes heroProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* 矮屏（1366×768 / 笔记本）压缩首屏文字块，避免与底栏打架 */
+@media (max-height:740px){
+  .slide-in{bottom:104px}
+  .slide-kicker{margin-bottom:14px}
+  .slide h2{font-size:clamp(24px, 3.1vw, 36px);margin-bottom:12px;line-height:1.34}
+  .slide p{font-size:14px;line-height:1.8}
+  .slide-cta{margin-top:18px}
+}
+
+/* ---------- 3. 区块节奏 ---------- */
+.sec{padding:var(--sec-y) 0}
+.sec-head{margin-bottom:clamp(26px, 3vw, 40px);align-items:center}
+.sec-head h3{display:flex;align-items:center;gap:10px;letter-spacing:clamp(2px, .3vw, 4px)}
+.sec-head h3::before{
+  content:""; width:5px; height:5px; border-radius:50%;
+  background:var(--gold); flex:0 0 auto;
+}
+.sec-head .more{white-space:nowrap}
+
+/* ---------- 4. 能力卡：合并为一张矩阵表 ---------- */
+.caps{padding:clamp(44px, 5vw, 68px) 0 0}
+.caps-grid{gap:1px;background:var(--line);border:1px solid var(--line)}
+.cap{
+  position:relative; border:0; background:var(--white); border-radius:0; padding:28px 28px 26px;
+  transition:background .3s var(--ease), box-shadow .3s var(--ease);
+}
+.cap::before{
+  content:""; position:absolute; left:0; top:0; bottom:0; width:2px;
+  background:var(--accent); transform:scaleY(0); transform-origin:top;
+  transition:transform .35s var(--ease);
+}
+.cap:hover{transform:none; background:#FFF; box-shadow:var(--shadow-2); border-color:transparent}
+.cap:hover::before{transform:scaleY(1)}
+.cap h4{transition:color .25s var(--ease)}
+.cap:hover h4{color:var(--accent)}
+.cap i{transition:transform .3s var(--ease), color .25s}
+.cap:hover i{transform:translateX(4px)}
+.cap p{text-wrap:pretty}
+
+/* ---------- 5. 常用服务 ---------- */
+.qs{gap:1px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.qs-item{
+  background:var(--paper); border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+  padding:26px 12px 22px; transition:background .25s var(--ease);
+}
+.qs-item:hover{transform:none;background:var(--white)}
+.qs-ico{
+  transition:border-color .25s var(--ease), color .25s var(--ease),
+             background .25s var(--ease), transform .35s var(--ease);
+}
+.qs-item:hover .qs-ico{
+  border-color:rgba(31,77,63,.45); color:var(--accent);
+  background:#F2F6F3; transform:translateY(-2px);
+}
+.qs-name{transition:color .25s var(--ease)}
+.qs-item:hover .qs-name{color:var(--accent)}
+
+/* ---------- 6. 公告 ---------- */
+.n-card{transition:opacity .25s var(--ease)}
+.n-card:hover{opacity:1}
+.n-title{transition:color .2s var(--ease)}
+.n-card:hover .n-title{color:var(--accent)}
+.n-tag{transition:border-color .25s, color .25s}
+.n-card:hover .n-tag{border-color:rgba(31,77,63,.42);color:var(--accent)}
+.notice-strip{padding-bottom:14px;scrollbar-color:var(--line2) transparent}
+
+/* ---------- 7. 数据条 ---------- */
+.stats{padding:clamp(54px, 6vw, 84px) 0}
+.stat b{letter-spacing:-.5px}
+.stat b.counting{color:var(--accent)}
+.stat span{letter-spacing:1.6px}
+.stats-note{margin-top:clamp(20px, 2.4vw, 28px)}
+
+/* ---------- 8. 活动 ---------- */
+.ev{position:relative;overflow:hidden;border-radius:var(--radius)}
+.ev img{
+  border-radius:var(--radius); background:var(--paper2);
+  transition:transform .7s var(--ease), opacity .25s var(--ease);
+}
+.ev:hover img{opacity:1;transform:scale(1.025)}
+.ev h4{transition:color .25s var(--ease)}
+.ev:hover h4{color:var(--accent)}
+
+/* ---------- 9. 内页 / 页脚 ---------- */
+.p-hero h1{text-wrap:balance;letter-spacing:clamp(2px,.3vw,4px)}
+.p-hero .p-intro{text-wrap:pretty}
+.p-body{padding-bottom:clamp(72px, 8vw, 96px)}
+footer{padding-top:clamp(52px, 6vw, 68px)}
+.foot-col a{transition:color .25s, padding-left .25s var(--ease)}
+.foot-col a:hover{padding-left:4px}
+
+/* ---------- 10. 入口动效（滚动到视口内依次浮现） ---------- */
+.opt-pre{opacity:0;transform:translateY(12px)}
+.opt-in{
+  opacity:1;transform:none;
+  transition:opacity .6s var(--ease) var(--d,0ms), transform .6s var(--ease) var(--d,0ms);
+}
+
+/* ---------- 11. 小智：可拖拽 ---------- */
+.ai-fab{
+  cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent;
+  will-change:left, top;
+}
+.ai-fab:active{cursor:grabbing}
+.ai-fab.dragging{
+  cursor:grabbing; transition:none !important;
+  box-shadow:0 18px 44px -12px rgba(20,40,32,.5);
+  border-color:var(--accent);
+}
+.ai-fab.dragging .ava{animation:none !important}
+.ai-fab.dragging::after{
+  content:""; position:absolute; inset:-6px; border-radius:50%;
+  border:1px dashed rgba(31,77,63,.45);
+}
+body.ai-drag{user-select:none; -webkit-user-select:none; cursor:grabbing}
+body.ai-drag *{cursor:grabbing !important}
+.ai-panel{will-change:left, top}
+
+/* 首次进入的轻提示 */
+.ai-tip{
+  position:fixed; z-index:201; max-width:216px;
+  padding:10px 12px; border-radius:6px;
+  background:var(--deep); color:#F4F2EC;
+  font-size:12px; line-height:1.65; letter-spacing:.3px;
+  box-shadow:0 14px 34px -16px rgba(0,0,0,.5);
+  animation:tipIn .35s var(--ease) both;
+}
+.ai-tip b{color:var(--gold);font-weight:500}
+.ai-tip .x{
+  position:absolute; right:-8px; top:-8px; width:20px; height:20px; border-radius:50%;
+  background:var(--white); color:var(--ink2); border:1px solid var(--line2);
+  font-size:12px; line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.ai-tip::after{
+  content:""; position:absolute; right:-5px; top:16px;
+  width:8px; height:8px; background:var(--deep); transform:rotate(45deg);
+}
+.ai-tip[data-side="right"]::after{right:auto; left:-5px}
+@keyframes tipIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 12. 移动端 ---------- */
+@media (max-width:1080px){
+  .caps-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .hero{height:min(94dvh, 760px);min-height:min(560px, 92dvh)}
+  .slide-in{bottom:100px}
+  .caps-grid{grid-template-columns:1fr}
+  .cap{padding:24px 22px 22px}
+  .qs-item{padding:22px 10px 18px}
+  .hf-item{padding:10px 0}
+}
+@media (max-width:600px){
+  :root{--sec-y:56px}
+  .sec-in{padding:0 20px}
+  .hero{height:min(88dvh, 680px);min-height:auto}
+  .slide-in{left:20px;right:20px;bottom:92px}
+  .slide h2{font-size:26px;line-height:1.42;letter-spacing:1px}
+  .slide p{font-size:13.5px;line-height:1.8;-webkit-line-clamp:3}
+  .slide-cta{margin-top:20px;font-size:12.5px}
+  .hero-foot-in{height:58px;padding:0 20px;gap:14px}
+  .hf-ctrl{gap:8px}
+  .hf-btn{width:34px;height:34px}
+  .hf-count{display:none}
+  .qs{grid-template-columns:repeat(3,1fr)}
+  .qs-ico{width:52px;height:52px}
+  .qs-ico svg{width:20px;height:20px}
+  .qs-name{font-size:13px}
+  .n-card{flex:0 0 78vw;padding:4px 20px 6px}
+  .n-title{
+    white-space:normal;max-width:none;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;line-height:1.6;
+  }
+  .stat{padding-left:16px}
+  .stat b{font-size:30px}
+  .stat span{font-size:11px;letter-spacing:1.2px;margin-top:12px}
+  .caps{padding-top:36px}
+  .icon-btn,.menu-btn{width:42px;height:42px}
+  .totop{right:16px;bottom:82px}
+  .ai-panel{height:min(76vh,560px)}
+  .ai-tip{display:none}
+}
+@media (max-width:380px){
+  .qs{grid-template-columns:repeat(2,1fr)}
+}
+
+/* 触控设备去掉 hover 位移，避免点按残留 */
+@media (hover:none){
+  .cap:hover,.qs-item:hover,.ev:hover img{transform:none}
+}
+
+/* 无障碍：尊重系统降低动效 */
+@media (prefers-reduced-motion:reduce){
+  .opt-pre{opacity:1;transform:none}
+  .hero-prog{display:none}
+  .ai-fab:not(.open) .ava{animation:none}
+  .ev:hover img{transform:none}
+}
